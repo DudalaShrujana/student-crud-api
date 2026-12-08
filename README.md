@@ -25,8 +25,12 @@ A REST API for managing student records using FastAPI and SQLite.
 
 ## Installation
 
-Clone the repository:
+Clone the repository and start the server:
 
 ```bash
-git clone 
+git clone [https://github.com/DudalaShrujana/student-crud-api.git](https://github.com/DudalaShrujana/student-crud-api.git)
 cd student-crud-api
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn main:app --reload

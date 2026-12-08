@@ -193,19 +193,21 @@ def get_student(student_id: int):
 
 @app.put("/students/{student_id}")
 def update_student(student_id: int, student: StudentCreate):
-    try:
-        with get_db_connection() as connection:
-            existing_student = connection.execute(
-                "SELECT id FROM students WHERE id = ?",
-                (student_id,),
-            ).fetchone()
+    normalized_email = student.email.strip().lower()
 
-            if existing_student is None:
-                raise HTTPException(
-                    status_code=404,
-                    detail="Student not found",
-                )
+    with get_db_connection() as connection:
+        existing_student = connection.execute(
+            "SELECT id FROM students WHERE id = ?",
+            (student_id,),
+        ).fetchone()
 
+        if existing_student is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Student not found",
+            )
+
+        try:
             connection.execute(
                 """
                 UPDATE students
@@ -213,9 +215,9 @@ def update_student(student_id: int, student: StudentCreate):
                 WHERE id = ?
                 """,
                 (
-                    student.name,
-                    student.email,
-                    student.course,
+                    student.name.strip(),
+                    normalized_email,
+                    student.course.strip(),
                     student_id,
                 ),
             )
@@ -230,14 +232,11 @@ def update_student(student_id: int, student: StudentCreate):
             ).fetchone()
 
             return dict(updated_student)
-
-    except sqlite3.IntegrityError:
-        raise HTTPException(
-            status_code=409,
-            detail="A student with this email already exists.",
-        )
-
-
+        except sqlite3.IntegrityError:
+            raise HTTPException(
+                status_code=409,
+                detail="A student with this email already exists.",
+            )
 
 # --------------------------------------------------
 # 11. DELETE: Remove a student by ID

@@ -105,13 +105,12 @@ def database_check():
         "student_table_exists": result is not None,
     }
 
-
 # --------------------------------------------------
 # 7. CREATE: Add a new student
 # --------------------------------------------------
-
 @app.post("/students", status_code=201)
 def create_student(student: StudentCreate):
+    normalized_email = student.email.strip().lower()
     try:
         with get_db_connection() as connection:
             cursor = connection.execute(
@@ -119,11 +118,9 @@ def create_student(student: StudentCreate):
                 INSERT INTO students (name, email, course)
                 VALUES (?, ?, ?)
                 """,
-                (student.name, student.email, student.course),
+                (student.name.strip(), normalized_email, student.course.strip()),
             )
-
             student_id = cursor.lastrowid
-
             result = connection.execute(
                 """
                 SELECT id, name, email, course
@@ -132,15 +129,12 @@ def create_student(student: StudentCreate):
                 """,
                 (student_id,),
             ).fetchone()
-
             return dict(result)
-
     except sqlite3.IntegrityError:
         raise HTTPException(
             status_code=409,
             detail="A student with this email already exists.",
         )
-
 
 
 # --------------------------------------------------
